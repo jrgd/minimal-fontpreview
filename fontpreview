@@ -1,0 +1,25 @@
+#!/bin/bash
+# Simple font preview tool using ImageMagick + feh
+
+if [ -z "$1" ]; then
+  echo "Usage: fontpreview <fontfile>"
+  exit 1
+fi
+
+FONT="$1"
+TMP_IMG="/tmp/fontpreview_$(basename "$FONT").png"
+
+# Optional text sample
+TEXT="AaBbCc 123"
+# You can override it by passing a second arg
+[ -n "$2" ] && TEXT="$2"
+
+# Generate preview
+magick -background white -fill black -font "$FONT" -pointsize 200 label:"$TEXT" "$TMP_IMG" 2>/dev/null
+
+if [ -f "$TMP_IMG" ]; then
+  feh --scale-down "$TMP_IMG"
+  rm -f "$TMP_IMG"
+else
+  echo "Failed to create preview. Font format may be unsupported."
+fi
